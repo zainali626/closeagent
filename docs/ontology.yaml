@@ -1,0 +1,131 @@
+# Finance ontology - the concepts CloseAgent reasons with, and how they
+# connect: accounts to their governing policies, concepts to their rules,
+# questions to the marts that answer them. The agent uses this map to
+# route a question to the right data and the right policy instead of
+# guessing.
+
+entities:
+  - NP-PARENT   # consolidating parent
+  - NP-ENERGY
+  - NP-CHEM
+  - NP-BUILD    # building products
+  - NP-ELEC
+  - NP-AG       # agriculture
+  - NP-GLASS
+  - NP-SOFT     # software
+  - NP-CAP      # capital
+
+accounts:
+  - {id: 1000, name: Cash, type: Asset, concept: bank_reconciliation}
+  - {id: 1300, name: Accounts Receivable, type: Asset}
+  - {id: 1350, name: Due from Affiliates, type: Asset, concept: intercompany}
+  - {id: 1400, name: Inventory, type: Asset, policy: inventory_reconciliation_policy.md}
+  - {id: 1500, name: Prepaid Expenses, type: Asset}
+  - {id: 1550, name: Accumulated Depreciation, type: Asset}
+  - {id: 2100, name: Accounts Payable, type: Liability}
+  - {id: 2150, name: Due to Affiliates, type: Liability, concept: intercompany}
+  - {id: 2200, name: Accrued Payroll, type: Liability}
+  - {id: 2300, name: Tax Payable, type: Liability, policy: tax_provision_process.md}
+  - {id: 2400, name: Accrued Expenses, type: Liability, policy: accrual_policy.md}
+  - {id: 2500, name: Deferred Revenue, type: Liability}
+  - {id: 3000, name: Common Stock, type: Equity}
+  - {id: 3100, name: Retained Earnings, type: Equity}
+  - {id: 4100, name: Sales Revenue, type: Revenue}
+  - {id: 4200, name: Service Revenue, type: Revenue}
+  - {id: 4300, name: Other Income, type: Revenue}
+  - {id: 5100, name: Cost of Goods Sold, type: Expense}
+  - {id: 6100, name: Professional Services, type: Expense, policy: professional_services_policy.md}
+  - {id: 6200, name: Payroll Expense, type: Expense}
+  - {id: 6300, name: Rent Expense, type: Expense}
+  - {id: 6400, name: Software Subscriptions, type: Expense}
+  - {id: 6450, name: Intercompany Services Expense, type: Expense, concept: intercompany}
+  - {id: 6500, name: Utilities, type: Expense}
+  - {id: 6600, name: Marketing Expense, type: Expense}
+  - {id: 6700, name: Insurance Expense, type: Expense}
+  - {id: 6800, name: Depreciation Expense, type: Expense}
+  - {id: 6900, name: Travel Expense, type: Expense}
+  - {id: 7100, name: Interest Expense, type: Expense}
+
+concepts:
+  - name: accrual
+    definition: >
+      Cost recorded in the period the service was received, even if the
+      invoice arrives after cutoff; estimated from PO, contract, or
+      engagement letter. A missing invoice never justifies omission.
+    policy: accrual_policy.md
+    accounts: [2400]
+  - name: auto_reversal
+    definition: >
+      Every 2400 accrual reverses on business day 1 of the next period.
+      A residual 2400 balance after reversal day means a missed reversal
+      and a double-counted cost; it is investigated before close sign-off.
+    policy: accrual_policy.md
+    accounts: [2400]
+  - name: flux_threshold
+    definition: >
+      Commentary is required when an entity-account moves BOTH 10% or
+      more AND $5M or more, versus budget or versus prior month.
+    policy: close_calendar_and_flux.md
+  - name: close_calendar
+    definition: >
+      BD1 accruals reverse and bank rec begins; BD2 accrual submissions
+      due 6 PM CT; BD3 subledger tie-outs; BD4 flux analysis and
+      commentary; BD5 close package and sign-off.
+    policy: close_calendar_and_flux.md
+  - name: journal_standards
+    definition: >
+      Every journal balances, carries a memo with its support reference,
+      and is scanned for duplicates at BD4. Unsupported or duplicate
+      postings are control exceptions.
+    policy: close_calendar_and_flux.md
+  - name: intercompany
+    definition: >
+      Entities bill each other for services (6450); the biller's Due
+      from Affiliates (1350) must equal the receiver's Due to Affiliates
+      (2150). Any mismatch is an open close item until the pair agrees.
+    accounts: [1350, 2150, 6450]
+  - name: subledger_tie_out
+    definition: >
+      Each location's inventory subledger must equal its GL control
+      balance by BD3, location by location, never netted. Differences
+      of $1M or 1% or more are root-caused - receiving cutoff first.
+    policy: inventory_reconciliation_policy.md
+    accounts: [1400]
+  - name: bank_reconciliation
+    definition: >
+      Bank transactions matched to the books; unmatched items are
+      outstanding checks, deposits in transit, or unrecorded bank items.
+    accounts: [1000]
+  - name: tax_provision
+    definition: >
+      Each entity submits pretax income and its provision quarterly;
+      the consolidated provision is the sum at the parent, entity detail
+      preserved. Moves of $25M or more quarter over quarter need a
+      written driver: pretax movement first, then rate, then discrete.
+    policy: tax_provision_process.md
+    accounts: [2300]
+  - name: engagement_approval
+    definition: >
+      Professional services engagements of $1M or more need Corporate
+      Finance approval and a signed SOW before work begins; $5M or more
+      needs a written business case.
+    policy: professional_services_policy.md
+    accounts: [6100]
+  - name: human_approval
+    definition: >
+      Anything the agent drafts for the close package is a draft until
+      a person approves it (ADR-001 Decision 4).
+
+marts:
+  - name: fct_account_balances
+    answers: account balances by entity and period
+  - name: fct_variance
+    answers: actual vs budget and prior month, flux threshold breaches
+  - name: fct_inventory_reconciliation
+    answers: subledger vs GL by location, tie-out differences
+  - name: fct_intercompany
+    answers: due-from vs due-to by entity pair, mismatches
+  - name: fct_bank_rec_exceptions
+    answers: unmatched bank transactions and unexplained amounts
+  - name: fct_tax_provision
+    answers: provision by entity and quarter, drivers of change

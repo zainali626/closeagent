@@ -1,1 +1,7 @@
-# Runtime dependencies land here as each layer is built.
+openai
+numpy
+duckdb
+langgraph
+pyyaml
+fastapi
+uvicorn

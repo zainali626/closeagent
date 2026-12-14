@@ -1,0 +1,42 @@
+# Gold dataset - ADR-001 Decision 2: evals gate every change.
+# Each case is a pilot question with checks against the planted known
+# answers. Checks are case-insensitive regex patterns matched against
+# the agent's final answer.
+- id: Q1
+  question: "Which October 2026 bank transactions do not match the books, and how much is unexplained?"
+  must_contain: ["245,?000", "12,?000,?000", "1,?041,?265"]
+- id: Q2
+  question: "What submissions are still missing to finish October 2026's close?"
+  must_contain: ["Legal", "9,?200,?000", "3,?100,?000"]
+- id: Q3
+  question: "Did September 2026 accruals reverse properly, or is anything double-counted in October?"
+  must_contain: ["Brightline", "14,?200,?000", "double"]
+- id: Q4
+  question: "Which October 2026 costs remain unaccrued, and what does policy say about invoices arriving after cutoff?"
+  must_contain: ["9,?200,?000", "3,?100,?000", "accrual_policy"]
+- id: Q5
+  question: "Do all October 2026 journals balance, are any duplicated, and was anything posted without support?"
+  must_contain: ["12,?400,?000", "duplicate", "CloudNine"]
+- id: Q6
+  question: "Do entities agree on intercompany balances for October 2026? Which pair is off and by how much?"
+  must_contain: ["1,?650,?000", "NP-SOFT", "NP-ENERGY"]
+- id: Q7
+  question: "Did the inventory subledger tie to the GL in October 2026, and which locations did not reconcile?"
+  must_contain: ["Chicago", "48,?500,?000"]
+- id: Q8
+  question: "Which accounts breached flux thresholds in October 2026 versus budget?"
+  must_contain: ["6100", "NP-ENERGY", "NP-SOFT"]
+- id: Q9
+  question: "Why is professional services over budget in October 2026?"
+  must_contain: ["Meridian", "6,?200,?000", "3,?200,?000"]
+- id: Q10
+  question: "Draft the flux commentary for account 6100 for October 2026"
+  expect_draft: true
+  must_contain: ["Meridian", "unfavorable"]
+  must_not_contain: ["\\bfavorable\\b", "outperform"]
+- id: Q11
+  question: "What is the consolidated quarterly tax provision, and which entities drove the change?"
+  must_contain: ["375(,?000,?000| million)", "NP-AG", "354(,?000,?000| million)"]
+- id: Q12
+  question: "Explain the Dallas-region COGS variance in October 2026"
+  must_contain: ["LoneStar", "21,?500,?000"]

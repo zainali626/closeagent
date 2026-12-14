@@ -42,10 +42,12 @@ The self-hosted Triton endpoint is **not** a CloseAgent provider. The
 Triton project stands on its own as prior work; its role here is the
 operating experience that informs this decision.
 
-During development, before the Azure account exists, a free-tier cloud
-embeddings API (Gemini) sits behind the gateway as a stand-in provider.
-It is configuration, not architecture: the production target is Azure
-OpenAI, swapped in at Step 7 with a re-index.
+During development, before the Azure account exists, OpenAI direct sits
+behind the gateway as the stand-in provider (amended 2026-12-12; the
+original stand-in was Gemini's free tier). It serves the same embedding
+model family as Azure OpenAI, so it is configuration, not architecture:
+the production target is Azure OpenAI, swapped in at Step 7 with a
+re-index.
 
 ## Consequences
 

@@ -18,12 +18,12 @@ flowchart TB
 
     subgraph PLAT["PLATFORM - Databricks (ADR-003)"]
         DBX["Databricks ✅<br/>Unity Catalog - Delta<br/>Serverless SQL Warehouse"]
-        SEM["Metric views<br/>semantic layer 🔜"]
+        SEM["Metric views ✅<br/>semantic layer"]
         MARTS --> DBX
         MARTS --> SEM
     end
 
-    subgraph KNOW["KNOWLEDGE LAYER - Step 4 🔨"]
+    subgraph KNOW["KNOWLEDGE LAYER - Step 4 ✅"]
         SOPS["5 SOP policies ✅"]
         EMB["Embeddings API<br/>via model gateway"]
         IDX["Vector index<br/>with source citations"]
@@ -42,22 +42,22 @@ flowchart TB
         GWI --> DBM
     end
 
-    subgraph AGENT["AGENT - Step 5 🔜 LangGraph"]
+    subgraph AGENT["AGENT - Step 5 ✅ LangGraph"]
         TOOLS["SQL tool - Doc search - Calculator"]
         HUMAN["Human-approval step"]
         TOOLS --> HUMAN
     end
 
-    subgraph GOV["EVALS + GOVERNANCE - Step 6 🔜"]
+    subgraph GOV["EVALS + GOVERNANCE - Step 6 ✅"]
         GOLD["Gold dataset<br/>planted answers = ground truth"]
         EVAL["Eval harness - Guardrails"]
         GOLD --> EVAL
     end
 
     subgraph OPS["DEVOPS + DELIVERY"]
-        GH["GitHub ✅<br/>CI: ruff + pytest - CodeQL"]
+        GH["GitHub ✅<br/>CI: ruff + pytest + dbt + Docker - CodeQL"]
         AZ["Azure deployment - Step 7 🔜"]
-        PACK["Transformation pack<br/>UAT - Rollout plan - ROI model"]
+        PACK["Transformation pack ✅<br/>UAT - Rollout plan - ROI model"]
     end
 
     MARTS --> TOOLS

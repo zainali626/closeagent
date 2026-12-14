@@ -5,7 +5,9 @@ __pycache__/
 .ruff_cache/
 *.duckdb
 data/processed/
+data/scaled/
+data/index/
+data/gateway_log.jsonl
 target/
 dbt_packages/
 logs/
-data/scaled/
